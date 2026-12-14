@@ -1,0 +1,27 @@
+# Comprueba en cada subida que el JavaScript no tenga errores de sintaxis y que los JSON se puedan leer.
+name: Comprobar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxis y JSON
+        run: |
+          fallos=0
+          for f in $(git ls-files '*.js' '*.mjs' | grep -v '/vendor/' | grep -v '\.min\.js$'); do
+            node --experimental-default-type=module --check "$f" || fallos=1
+          done
+          for f in $(git ls-files '*.json'); do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || { echo "JSON no válido: $f"; fallos=1; }
+          done
+          exit $fallos
