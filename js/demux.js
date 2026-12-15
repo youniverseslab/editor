@@ -90,7 +90,7 @@ async function demuxMP4(blob) {
     const tkhd = child(mb, trak, "tkhd");
     const tv = mb[tkhd.data];
     const trackId = be(mb, tkhd.data + (tv === 1 ? 20 : 12), 4);
-    const mOff = tkhd.data + (tv === 1 ? 48 : 40);
+    const mOff = tkhd.data + (tv === 1 ? 52 : 40); // matriz: tras 36+8+8 bytes (v1) o 24+8+8 (v0)
     const a = s32(mb, mOff), bb = s32(mb, mOff + 4);
     const rotation = ((Math.round(Math.atan2(bb, a) * 180 / Math.PI) % 360) + 360) % 360;
     const mdhd = path(mb, trak, "mdia", "mdhd");

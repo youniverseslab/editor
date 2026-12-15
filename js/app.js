@@ -1654,14 +1654,18 @@ async function openRecorder(kind, track) {
     stop();
     try {
       if (screen) {
-        const disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: true, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include" });
+        const disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1920 }, height: { max: 1080 } },
+          // sonido del sistema tal cual: sin el filtro de voz (eco, ruido, volumen automático), que lo empobrece y lo deja apagado
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, sampleRate: 48000 }, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include" });
         extra.push(disp);
         let mic = null;
         if (withMic) { try { mic = await getMedia("mic"); extra.push(mic); } catch {} }
         // Mezcla el sonido de la pantalla y el del micrófono en una sola pista.
         const auds = [disp, mic].filter((s) => s && s.getAudioTracks().length);
-        ac = new (window.AudioContext || window.webkitAudioContext)();
+        try { ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000, latencyHint: "playback" }); }
+        catch { ac = new (window.AudioContext || window.webkitAudioContext)(); }
         const dest = ac.createMediaStreamDestination();
+        dest.channelCount = 2;
         for (const s of auds) ac.createMediaStreamSource(s).connect(dest);
         stream = new MediaStream([...disp.getVideoTracks(), ...(auds.length ? dest.stream.getAudioTracks() : [])]);
         disp.getVideoTracks()[0].addEventListener("ended", () => { if (rec && rec.state === "recording") rec.stop(); });
@@ -1728,7 +1732,7 @@ async function openRecorder(kind, track) {
     if (!stream) return;
     if (!rec) {
       const mime = recMime(video && stream.getVideoTracks().length > 0);
-      const opts = { ...(mime ? { mimeType: mime } : {}), ...(video ? { videoBitsPerSecond: screen ? 6_000_000 : 4_000_000 } : {}), audioBitsPerSecond: 128_000 };
+      const opts = { ...(mime ? { mimeType: mime } : {}), ...(video ? { videoBitsPerSecond: screen ? 6_000_000 : 4_000_000 } : {}), audioBitsPerSecond: screen ? 192_000 : 128_000 };
       try { rec = new MediaRecorder(stream, opts); } catch { try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch { rec = new MediaRecorder(stream); } }
       chunks = [];
       rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
