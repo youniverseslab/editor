@@ -66,7 +66,7 @@ export async function exportProject({ engine, project, quality = "1080", onProgr
   const rec = new MediaRecorder(stream, {
     mimeType: sup.mime,
     videoBitsPerSecond: pixels >= 1920 * 1080 ? 12_000_000 : 6_000_000,
-    audioBitsPerSecond: 192_000,
+    audioBitsPerSecond: 256_000,
   });
   const chunks = [];
   rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };

@@ -324,8 +324,13 @@ input.time-edit { width: 6.6em; font: inherit; font-variant-numeric: tabular-num
 .diag { white-space: pre-wrap; font-size: .72rem; color: var(--muted); background: #0006; border-radius: 8px; padding: .5rem .6rem; max-height: 120px; overflow: auto; user-select: text; }
 
 /* detalles de la exportación (desplegables) */
-.exp-det { margin: .6rem 0 .2rem; font-size: .82rem; }
-.exp-det summary { cursor: pointer; color: var(--muted); user-select: none; }
-.exp-det summary:hover { color: inherit; }
-.exp-det .diag { max-height: 200px; margin: .45rem 0; }
-.exp-det button.small { font-size: .78rem; padding: .3rem .7rem; }
+.exp-det { margin: .7rem 0 .3rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-size: .85rem; }
+.exp-det summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .45rem; padding: .55rem .8rem; color: var(--muted); font-weight: 600; user-select: none; }
+.exp-det summary::-webkit-details-marker { display: none; }
+.exp-det summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin-right: .1rem; }
+.exp-det[open] summary::before { transform: rotate(45deg); }
+.exp-det summary:hover { color: var(--ink); }
+.exp-det .det-grid { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; padding: .1rem .8rem .7rem; border-top: 1px solid var(--line); padding-top: .6rem; }
+.exp-det .det-grid .k { color: var(--muted); white-space: nowrap; }
+.exp-det .det-grid .v { color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.exp-det button.small { font-size: .8rem; padding: .35rem .8rem; margin: 0 .8rem .7rem; border-radius: 99px; }

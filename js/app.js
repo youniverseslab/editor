@@ -1436,7 +1436,7 @@ async function runExport(quality, kind = "video") {
   const label = h("p", {}, "Preparando…");
   const ctrl = new AbortController();
   // detalles en vivo (se abren con un clic): método, fase, tiempo, velocidad y lo que queda
-  const live = h("pre", { class: "diag" }, "…");
+  const live = h("div", { class: "det-grid" });
   const det = h("details", { class: "exp-det" }, h("summary", {}, "Detalles"), live);
   dialog(h("h2", {}, "Exportando…"), h("div", { class: "progress" }, bar), label, det,
     h("div", { class: "btns" }, h("button", { class: "ghost", onclick: () => ctrl.abort() }, "Cancelar")));
@@ -1455,7 +1455,7 @@ async function runExport(quality, kind = "video") {
       const left = (se / st.p) * (1 - st.p);
       rows.push(`Velocidad: ×${((st.p * dur0) / Math.max(se, 0.1)).toFixed(1)} (vídeo exportado por segundo)`, `Queda: unos ${Math.max(1, Math.round(left))} s`);
     }
-    live.textContent = rows.join("\n");
+    fillRows(live, rows);
   };
   const ivLive = setInterval(paint, 500); paint();
   let wake = null;
@@ -1586,6 +1586,16 @@ function showResult({ blob, ext, mime, width, height, audioOnly, duration, fast,
 }
 
 /** Detalles de una exportación terminada, con un botón para copiarlos (por ejemplo, para mandarlos si algo va lento). */
+/** Pinta filas «Etiqueta: valor» como una tabla de dos columnas (etiqueta en gris, valor en claro). */
+function fillRows(el, rows) {
+  el.textContent = "";
+  for (const r of rows) {
+    const i = r.indexOf(": ");
+    el.append(h("span", { class: "k" }, i > 0 ? r.slice(0, i) : ""), h("span", { class: "v" }, i > 0 ? r.slice(i + 2) : r));
+  }
+  return el;
+}
+
 function exportDetails({ blob, name, width, height, took, codec, details = {} }) {
   const dur = details.duration || 0;
   const ua = navigator.userAgentData ? navigator.userAgentData.brands.filter((b) => !/Not/.test(b.brand)).map((b) => b.brand + " " + b.version).join(", ") + " · " + (navigator.userAgentData.platform || "") : navigator.userAgent;
@@ -1602,7 +1612,7 @@ function exportDetails({ blob, name, width, height, took, codec, details = {} })
   ];
   const text = rows.join("\n");
   return h("details", { class: "exp-det" }, h("summary", {}, "Detalles de la exportación"),
-    h("pre", { class: "diag" }, text),
+    fillRows(h("div", { class: "det-grid" }), rows),
     h("button", { class: "ghost small", onclick: async (e) => {
       try { await navigator.clipboard.writeText(text); e.target.textContent = "Copiado ✓"; } catch { e.target.textContent = "Selecciona el texto y cópialo"; }
     } }, "Copiar detalles"));
@@ -1719,7 +1729,10 @@ async function openRecorder(kind, track) {
         const dest = ac.createMediaStreamDestination();
         dest.channelCount = 2;
         for (const s of auds) ac.createMediaStreamSource(s).connect(dest);
-        stream = new MediaStream([...disp.getVideoTracks(), ...(auds.length ? dest.stream.getAudioTracks() : [])]);
+        // Solo con el sonido de la pantalla se graba su pista tal cual (sin pasar por la mezcla, que lo remuestrea);
+        // con micrófono hace falta mezclar las dos en una.
+        const audTracks = auds.length === 1 && auds[0] === disp ? disp.getAudioTracks() : auds.length ? dest.stream.getAudioTracks() : [];
+        stream = new MediaStream([...disp.getVideoTracks(), ...audTracks]);
         disp.getVideoTracks()[0].addEventListener("ended", () => { if (rec && rec.state === "recording") rec.stop(); });
         if (choose) choose.hidden = true;
         if (micToggle) micToggle.hidden = true;
@@ -1784,7 +1797,7 @@ async function openRecorder(kind, track) {
     if (!stream) return;
     if (!rec) {
       const mime = recMime(video && stream.getVideoTracks().length > 0);
-      const opts = { ...(mime ? { mimeType: mime } : {}), ...(video ? { videoBitsPerSecond: screen ? 6_000_000 : 4_000_000 } : {}), audioBitsPerSecond: screen ? 192_000 : 128_000 };
+      const opts = { ...(mime ? { mimeType: mime } : {}), ...(video ? { videoBitsPerSecond: screen ? 6_000_000 : 4_000_000 } : {}), audioBitsPerSecond: screen ? 256_000 : 128_000 };
       try { rec = new MediaRecorder(stream, opts); } catch { try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch { rec = new MediaRecorder(stream); } }
       chunks = [];
       rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);

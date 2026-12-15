@@ -31,7 +31,7 @@ export async function fastExportSupport(W = 1920, H = 1080, software = false) {
   let audio = null;
   if (codec && typeof AudioEncoder !== "undefined") {
     for (const [c, name] of [["mp4a.40.2", "aac"], ["opus", "opus"]]) {
-      try { if ((await AudioEncoder.isConfigSupported({ codec: c, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported) { audio = name; break; } } catch {}
+      try { if ((await AudioEncoder.isConfigSupported({ codec: c, sampleRate: 48000, numberOfChannels: 2, bitrate: 256000 })).supported) { audio = name; break; } } catch {}
     }
   }
   const value = codec ? { codec, audio, hw } : null;
@@ -201,7 +201,7 @@ async function encodeAudio(buf, codecName, signal) {
     },
     error: (e) => { err = e; },
   });
-  enc.configure({ codec: codecName === "aac" ? "mp4a.40.2" : "opus", sampleRate: sr, numberOfChannels: ch, bitrate: 192000 });
+  enc.configure({ codec: codecName === "aac" ? "mp4a.40.2" : "opus", sampleRate: sr, numberOfChannels: ch, bitrate: 256000 });
   const block = 4800; // 0,1 s
   const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
   for (let s = 0; s < buf.length; s += block) {
@@ -220,5 +220,5 @@ async function encodeAudio(buf, codecName, signal) {
     // AudioSpecificConfig AAC-LC, 48 kHz, estéreo
     description = new Uint8Array([0x11, 0x90]);
   }
-  return { codec: codecName, sampleRate: sr, channels: ch, description, bitrate: 192000, samples: out };
+  return { codec: codecName, sampleRate: sr, channels: ch, description, bitrate: 256000, samples: out };
 }
