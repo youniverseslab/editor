@@ -1435,16 +1435,39 @@ async function runExport(quality, kind = "video") {
   const bar = h("div");
   const label = h("p", {}, "Preparando…");
   const ctrl = new AbortController();
-  dialog(h("h2", {}, "Exportando…"), h("div", { class: "progress" }, bar), label,
+  // detalles en vivo (se abren con un clic): método, fase, tiempo, velocidad y lo que queda
+  const live = h("pre", { class: "diag" }, "…");
+  const det = h("details", { class: "exp-det" }, h("summary", {}, "Detalles"), live);
+  dialog(h("h2", {}, "Exportando…"), h("div", { class: "progress" }, bar), label, det,
     h("div", { class: "btns" }, h("button", { class: "ghost", onclick: () => ctrl.abort() }, "Cancelar")));
+  const dur0 = totalDuration(project), size0 = outputSize(project.format, quality);
+  const st = { method: "Preparando", stage: "prep", p: 0, t0: performance.now(), tStage: performance.now() };
+  const STAGES = { prep: "preparando los vídeos", audio: "mezclando el sonido", video: "creando la imagen", mux: "guardando el MP4", normal: "grabando en tiempo real" };
+  const paint = () => {
+    const el = (performance.now() - st.t0) / 1000, se = (performance.now() - st.tStage) / 1000;
+    const rows = [
+      `Método: ${st.method}`,
+      `Fase: ${STAGES[st.stage] || st.stage}`,
+      `Vídeo: ${fmt(dur0)} · ${size0.W}×${size0.H} · ${quality}p · 30 fps`,
+      `Tiempo: ${Math.round(el)} s`,
+    ];
+    if ((st.stage === "video" || st.stage === "normal") && st.p > 0.02) {
+      const left = (se / st.p) * (1 - st.p);
+      rows.push(`Velocidad: ×${((st.p * dur0) / Math.max(se, 0.1)).toFixed(1)} (vídeo exportado por segundo)`, `Queda: unos ${Math.max(1, Math.round(left))} s`);
+    }
+    live.textContent = rows.join("\n");
+  };
+  const ivLive = setInterval(paint, 500); paint();
   let wake = null;
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
   exporting = true;
+  const t0 = performance.now();
   select(null);
   let result = null, error = null;
   // vigilante: si la exportación rápida deja de avanzar (algunos navegadores o archivos la bloquean), se cancela y se usa la normal
   let lastTick = Date.now(), stage = "prep";
-  const onProgress = (p, st) => { lastTick = Date.now(); stage = st; bar.style.width = Math.round(p * 100) + "%"; label.textContent = st === "audio" ? "Mezclando el sonido…" : st === "mux" ? "Guardando el MP4…" : `${Math.round(p * 100)} %`; };
+  const onProgress = (p, sg) => { if (sg !== st.stage) st.tStage = performance.now(); st.stage = sg; st.p = p; onProgress2(p, sg); };
+  const onProgress2 = (p, st) => { lastTick = Date.now(); stage = st; bar.style.width = Math.round(p * 100) + "%"; label.textContent = st === "audio" ? "Mezclando el sonido…" : st === "mux" ? "Guardando el MP4…" : `${Math.round(p * 100)} %`; };
   const cancelled = new Promise((res) => ctrl.signal.addEventListener("abort", () => res("cancel"), { once: true }));
   const log = []; // lo que ha pasado, para poder contarlo si algo falla
   /** Ejecuta una exportación vigilada: si deja de avanzar o se cancela, se suelta enseguida. */
@@ -1469,6 +1492,7 @@ async function runExport(quality, kind = "video") {
       if (result || ctrl.signal.aborted) break;
       const f = await Promise.race([fastExportSupport(...Object.values(outputSize(project.format, quality)), software).catch(() => null), cancelled]);
       if (!f || f === "cancel") { log.push((software ? "rápida-sw" : "rápida") + ": no disponible"); continue; }
+      st.method = software ? "rápida (procesador)" : "rápida (tarjeta gráfica)"; st.t0f = performance.now();
       const fastCtrl = new AbortController();
       const r = await watched(() => exportFast({ engine, project, media, quality, software, signal: fastCtrl.signal, visual: kind !== "black", audio: kind !== "mute", onProgress }),
         { audio: 90000, mux: 90000, def: 20000 }).catch((e) => { log.push((software ? "rápida-sw" : "rápida") + ": " + (e.message || e)); return null; });
@@ -1485,9 +1509,9 @@ async function runExport(quality, kind = "video") {
   try {
     // 2) exportación normal (en tiempo real), también vigilada
     if (!result && !ctrl.signal.aborted) {
-      stage = "normal";
+      stage = "normal"; st.method = "normal (en tiempo real)"; st.stage = "normal"; st.tStage = performance.now(); st.p = 0;
       const r = await watched(() => exportProject({ engine, project, quality, signal: ctrl.signal, visual: kind !== "black", audio: kind !== "mute",
-        onProgress: (p) => { lastTick = Date.now(); bar.style.width = Math.round(p * 100) + "%"; label.textContent = `${Math.round(p * 100)} %`; },
+        onProgress: (p) => { st.p = p; lastTick = Date.now(); bar.style.width = Math.round(p * 100) + "%"; label.textContent = `${Math.round(p * 100)} %`; },
         onPause: (paused) => { lastTick = Date.now() + 3600e3; if (paused) label.textContent = "En pausa: vuelve a esta pestaña para continuar."; else lastTick = Date.now(); } }),
         { def: 25000 });
       if (r === "stall") { resetEngine(); log.push("normal: no avanza"); throw new Error("La exportación no avanza en este navegador."); }
@@ -1497,6 +1521,7 @@ async function runExport(quality, kind = "video") {
   if (ctrl.signal.aborted) { result = null; error = null; }
   if (error) error.details = log;
   exporting = false;
+  clearInterval(ivLive);
   try { wake && wake.release(); } catch {}
   engine.seek(0);
   if (error) {
@@ -1508,6 +1533,8 @@ async function runExport(quality, kind = "video") {
     return;
   }
   if (!result) { closeDialog(); return; }
+  result.took = (performance.now() - t0) / 1000;
+  result.details = { method: st.method, log, quality, duration: dur0 };
   showResult(result);
 }
 
@@ -1543,17 +1570,42 @@ function saveButtons(name, blob, mime, ext, what = "archivo") {
   return list;
 }
 
-function showResult({ blob, ext, mime, width, height, audioOnly, duration }) {
+function showResult({ blob, ext, mime, width, height, audioOnly, duration, fast, took, codec, details }) {
   const name = `youniverses-${stamp()}.${ext}`;
   const url = URL.createObjectURL(blob);
   const mb = (blob.size / 1048576).toFixed(1);
   const what = audioOnly ? "audio" : "vídeo";
   dialog(h("h2", {}, audioOnly ? "¡Audio listo!" : "¡Vídeo listo!"),
     h("p", {}, audioOnly ? `${name} · ${fmt(duration)} · ${mb} MB` : `${name} · ${width}×${height} · ${mb} MB`),
+    took && !audioOnly ? h("p", { class: "hint" }, `${fast ? "Exportación rápida" : "Exportación normal (en tiempo real)"} · ${Math.round(took)} s`) : null,
+    took && !audioOnly ? exportDetails({ blob, name, width, height, took, codec, details }) : null,
     audioOnly ? h("audio", { src: url, controls: true, style: "width:100%;margin-top:.6rem" }) : h("video", { src: url, controls: true, playsInline: true }),
     ext === "webm" ? h("p", {}, "Tu navegador solo graba en WebM. YouTube lo acepta; si necesitas MP4, exporta desde Chrome, Edge o Safari.") : null,
     h("div", { class: "btns" }, ...saveButtons(name, blob, mime, ext, what),
       h("button", { class: "ghost", onclick: () => { closeDialog(); URL.revokeObjectURL(url); } }, "Cerrar")));
+}
+
+/** Detalles de una exportación terminada, con un botón para copiarlos (por ejemplo, para mandarlos si algo va lento). */
+function exportDetails({ blob, name, width, height, took, codec, details = {} }) {
+  const dur = details.duration || 0;
+  const ua = navigator.userAgentData ? navigator.userAgentData.brands.filter((b) => !/Not/.test(b.brand)).map((b) => b.brand + " " + b.version).join(", ") + " · " + (navigator.userAgentData.platform || "") : navigator.userAgent;
+  const rows = [
+    `Archivo: ${name}`,
+    `Peso: ${(blob.size / 1048576).toFixed(1)} MB` + (dur ? ` · ${((blob.size * 8) / dur / 1e6).toFixed(1)} Mbit/s de media` : ""),
+    `Vídeo: ${fmt(dur)} · ${width}×${height} · ${details.quality || ""}p · 30 fps`,
+    `Formato: ${codec || blob.type}`,
+    `Método: ${details.method || "—"}`,
+    `Tiempo: ${Math.round(took)} s` + (dur ? ` · ×${(dur / took).toFixed(1)} (${dur > took ? "más rápido" : "más lento"} que el vídeo)` : ""),
+    `Procesadores: ${navigator.hardwareConcurrency || "?"}` + (navigator.deviceMemory ? ` · memoria ~${navigator.deviceMemory} GB` : ""),
+    `Navegador: ${ua}`,
+    ...(details.log && details.log.length ? ["Intentos: " + details.log.join(" | ")] : []),
+  ];
+  const text = rows.join("\n");
+  return h("details", { class: "exp-det" }, h("summary", {}, "Detalles de la exportación"),
+    h("pre", { class: "diag" }, text),
+    h("button", { class: "ghost small", onclick: async (e) => {
+      try { await navigator.clipboard.writeText(text); e.target.textContent = "Copiado ✓"; } catch { e.target.textContent = "Selecciona el texto y cópialo"; }
+    } }, "Copiar detalles"));
 }
 
 // ---------- grabar con micrófono o cámara ----------
