@@ -322,3 +322,10 @@ input.time-edit { width: 6.6em; font: inherit; font-variant-numeric: tabular-num
 }
 .toast:not(:has(button, a)) { pointer-events: none; }
 .diag { white-space: pre-wrap; font-size: .72rem; color: var(--muted); background: #0006; border-radius: 8px; padding: .5rem .6rem; max-height: 120px; overflow: auto; user-select: text; }
+
+/* detalles de la exportación (desplegables) */
+.exp-det { margin: .6rem 0 .2rem; font-size: .82rem; }
+.exp-det summary { cursor: pointer; color: var(--muted); user-select: none; }
+.exp-det summary:hover { color: inherit; }
+.exp-det .diag { max-height: 200px; margin: .45rem 0; }
+.exp-det button.small { font-size: .78rem; padding: .3rem .7rem; }

@@ -183,7 +183,7 @@ export async function exportFast({ engine, project, media, quality = "1080", vis
   if (!description) throw new Error("El codificador no devolvió la configuración del vídeo.");
   onProgress(1, "mux");
   const blob = muxMP4({ video: { width: W, height: H, description, samples }, audio: audioTrack, fps: FPS });
-  return { blob, ext: "mp4", mime: "video/mp4", width: W, height: H, fast: true };
+  return { blob, ext: "mp4", mime: "video/mp4", width: W, height: H, fast: true, codec: sup.codec + (audioTrack ? " + " + sup.audio : ""), frames, software };
 }
 
 async function encodeAudio(buf, codecName, signal) {

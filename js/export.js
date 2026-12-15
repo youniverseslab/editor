@@ -141,5 +141,5 @@ export async function exportProject({ engine, project, quality = "1080", onProgr
   if (aborted) return null;
   onProgress(1);
   const type = sup.mime.split(";")[0];
-  return { blob: new Blob(chunks, { type }), ext: sup.ext, mime: type, width: W, height: H };
+  return { blob: new Blob(chunks, { type }), ext: sup.ext, mime: type, width: W, height: H, codec: sup.mime };
 }
