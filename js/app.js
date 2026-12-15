@@ -1,6 +1,5 @@
 // YOUNIVERSES · Editor de vídeo por capas en el navegador
 import { fixWebmDuration } from "./webmfix.js";
-import { REMOTO } from "../../archivos.js";
 import { FORMATS, renderFrame, handlePoints, handleSize, TRANSITIONS, EFFECTS } from "./render.js";
 import { media, loadMedia, unloadAll, kindOf, Engine, onMediaChange } from "./engine.js";
 import { exportProject, exportSupport, outputSize } from "./export.js";
@@ -1307,9 +1306,7 @@ function showHelp() {
 // ---------- tutorial y proyecto de ejemplo ----------
 function showVideoTutorial() {
   engine.pause();
-  const local = new URL("ejemplo/videotutorial.mp4", location.href).href;
-  const v = h("video", { src: REMOTO ? REMOTO + "ejemplo/videotutorial.mp4" : local, controls: true, autoplay: true, playsInline: true, class: "vt" });
-  v.addEventListener("error", () => { if (v.src !== local) { v.src = local; v.play().catch(() => {}); } });
+  const v = h("video", { src: new URL("ejemplo/videotutorial.mp4", location.href).href, controls: true, autoplay: true, playsInline: true, class: "vt" });
   dialog(h("h2", {}, "Videotutorial"),
     h("p", {}, "Cómo usar el editor en menos de 30 segundos."),
     v,
@@ -1342,14 +1339,8 @@ async function loadExample() {
   const bar = h("div");
   dialog(h("h2", {}, "Cargando el ejemplo…"), h("div", { class: "progress" }, bar), h("p", {}, "Son unos pocos megas; solo la primera vez."));
   try {
-    // primero desde GitHub (no gasta de la web); si falla, desde esta web
-    const localBase = new URL("ejemplo/", location.href);
-    let base = localBase, spec = null;
-    if (REMOTO) try {
-      const r = await fetch(REMOTO + "ejemplo/proyecto.json");
-      if (r.ok) { spec = await r.json(); base = new URL(REMOTO + "ejemplo/"); }
-    } catch {}
-    if (!spec) spec = await (await fetch(new URL("proyecto.json", localBase))).json();
+    const base = new URL("ejemplo/", location.href);
+    const spec = await (await fetch(new URL("proyecto.json", base))).json();
     engine.pause(); unloadAll(); await store.clearAll().catch(() => {});
     project = blankProject(); project.format = spec.format;
     undoStack = []; redoStack = []; sel = new Set(); selected = null;
