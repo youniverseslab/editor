@@ -19,3 +19,14 @@ Módulos ES (`import`/`export`) en `js/`; `index.html` carga solo `js/app.js`.
 - `js/app.js` se separó así el 16/12/2026 sin cambiar nada de cómo se ve ni de cómo funciona. Dos reglas para no romperlo:
   - **Orden:** cada módulo de `js/app/` importa primero el anterior (`import "./anterior.js";`), y `app.js` importa primero `capturar.js`. Así el código se ejecuta en el mismo orden que cuando era un solo archivo. Un módulo nuevo se mete en esa cadena.
   - **Variables compartidas:** un módulo no puede reasignar una variable importada. Las que se cambian desde otros módulos (`project`, `sel`, `selected`, `undoStack`, `redoStack`, `lastSnap`, `exporting`, `pps`, `saveWarned` en `estado.js` y `multiMode` en `linea-tiempo-gestos.js`) tienen su función `set…` (por ejemplo, `setProject(blankProject())`).
+
+## Licencia
+
+El código de Editor de vídeo es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la [GNU General Public License, versión 3 o posterior](LICENSE). Si distribuyes una versión modificada, también debe ser software libre bajo la misma licencia y con su código disponible.
+
+Copyright © 2026 YOUNIVERSES. El nombre, el logotipo y la marca YOUNIVERSES no forman parte de la licencia: no se pueden usar sin permiso (por ejemplo, para presentar como oficial una versión modificada).
+
+Lo de terceros conserva su propia licencia:
+
+- El proyecto de ejemplo (`ejemplo/`: grabación, imágenes y música) es © 2026 YOUNIVERSES y no está incluido en la GPL: se puede usar y modificar dentro del editor y en tus propios vídeos, como dicen los [términos](https://youniverseslab.github.io/terminos).
+- Transformers.js (subtítulos automáticos) se descarga de jsDelivr solo al usarlo, con su propia licencia.
