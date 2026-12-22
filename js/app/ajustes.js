@@ -64,9 +64,13 @@ const secs = (v) => (v > 0 ? v.toFixed(1) + " s" : "No");
 const signed = (v) => (v > 0 ? "+" : "") + Math.round(v * 100);
 const syncAudio = () => engine.sync(engine.playing);
 
+let panelOf = ""; // de qué clips son los ajustes que se ven
 function renderPanel() {
   const body = $("#panel-body");
+  const same = panelOf === (panelOf = [...sel].join()), y = body.scrollTop;
   body.textContent = "";
+  // al cambiar un ajuste se queda donde estaba; al pasar a otro clip, empieza arriba
+  queueMicrotask(() => { body.scrollTop = same ? y : 0; });
   const f = findSel();
   const title = $("#panel-title");
   if (sel.size > 1) { renderMultiPanel(); return; }

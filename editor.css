@@ -49,7 +49,7 @@ input, select, textarea { font: inherit; color: var(--ink); }
 .empty p { color: var(--muted); font-size: .85rem; margin: 0; max-width: 220px; }
 .empty h1 { margin: 0; font-size: 1.15rem; font-weight: 700; } .empty h1 > span { color: var(--muted); font-weight: 500; }
 .empty-escena { width: min(260px, 78%); --yv-hueco: #000; }
-.big-add { display: flex; align-items: center; gap: .4rem; padding: .6rem 1.1rem; }
+.big-add { display: flex; align-items: center; gap: .4rem; padding: .6rem 1.1rem; white-space: nowrap; }
 /* según lo que mida el marco (cambia con el formato y con la barra que lo separa de las pistas), se quita lo que no cabe */
 .canvas-wrap { container-type: size; }
 @container (max-width: 250px) { .empty h1 > span { display: none; } }
@@ -220,7 +220,7 @@ input, select, textarea { font: inherit; color: var(--ink); }
 
 /* --- uso táctil cómodo --- */
 #app, .menu, .modal, .tour { -webkit-touch-callout: none; }
-button, a, .clip, .splitter, .seg button, .chips button, .tools button { touch-action: manipulation; }
+button, a, .clip, .seg button, .chips button, .tools button { touch-action: manipulation; } /* la barra de separación, no: tiene touch-action: none para poder arrastrarla */
 input[type=range] { touch-action: pan-y; }
 @media (pointer: coarse) {
   .icon { width: 44px; height: 44px; }
@@ -352,6 +352,19 @@ input.time-edit { width: 6.6em; font: inherit; font-variant-numeric: tabular-num
 .exp-det .det-grid .k { color: var(--muted); white-space: nowrap; }
 .exp-det .det-grid .v { color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .exp-det button.small { font-size: .8rem; padding: .35rem .8rem; margin: 0 .8rem .7rem; border-radius: 99px; }
+
+/* --- móvil en horizontal: todos los botones de reproducción caben; en los más estrechos, la foto va en el menú ⋯ y el zoom, pellizcando --- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .transport { padding: 0 .4rem; gap: 0; }
+  .tp { gap: 0; }
+  .transport .icon.small, .transport .tpb { width: 32px; height: 38px; }
+  .transport .icon.play { width: 38px; height: 38px; margin: 0 2px; }
+}
+@media (max-height: 520px) and (max-width: 800px) and (orientation: landscape) {
+  .transport .opt { display: none; }
+  .menu-frame { display: block !important; }
+}
+@media (max-height: 520px) and (max-width: 640px) and (orientation: landscape) { .transport .icon.small, .transport .tpb { width: 27px; } }
 
 /* --- iconos dentro de pistas, clips, ajustes y diálogos --- */
 .tb .ic, .ti .ic { width: 16px; height: 16px; display: block; margin: auto; }
