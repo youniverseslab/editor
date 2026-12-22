@@ -1,4 +1,4 @@
-// Editor de vídeo · barra de separación entre la imagen y las pistas
+// Secuencia · barra de separación entre la imagen y las pistas
 import "./reproduccion.js";
 import { $, clamp, isDesktop } from "./utilidades.js";
 import { layoutPreview } from "./vista-previa.js";

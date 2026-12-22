@@ -1,4 +1,4 @@
-// Editor de vídeo · estado: proyecto, selección, deshacer y guardado
+// Secuencia · estado: proyecto, selección, deshacer y guardado
 import "./utilidades.js";
 import { Adjuster } from "../gl.js";
 import { Engine } from "../engine.js";

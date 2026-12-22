@@ -4,7 +4,7 @@ const isTouch = () => matchMedia("(pointer: coarse)").matches;
 export function tourSteps({ desktop }) {
   const tap = isTouch() ? "Toca" : "Haz clic en";
   return [
-    { title: "Bienvenido a YOUNIVERSES", text: "Te enseño lo básico en un minuto. Todo se hace en tu dispositivo: tus vídeos no se suben a ningún sitio." },
+    { title: "Bienvenido a Secuencia", text: "Te enseño lo básico en un minuto. Todo se hace en tu dispositivo: tus vídeos no se suben a ningún sitio." },
     { sel: "#formats", title: "1 · Elige el formato", text: "9:16 para Shorts, Reels y TikTok; 16:9 para YouTube; 1:1 cuadrado. Puedes cambiarlo cuando quieras." },
     { sel: '[data-act="add"]', title: "2 · Añade vídeos y fotos", text: "Van a la pista principal ★, uno detrás de otro, y entran encajados en el marco." },
     { sel: "#timeline", title: "3 · La línea de tiempo", text: `Desliza para moverte: la línea blanca marca lo que ves. ${tap} un clip para seleccionarlo y arrastra sus bordes para recortarlo; se imantan a la línea blanca.` },

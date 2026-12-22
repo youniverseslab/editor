@@ -1,4 +1,4 @@
-// Editor de vídeo · controles de reproducción, marcadores y reloj
+// Secuencia · controles de reproducción, marcadores y reloj
 import "./acciones.js";
 import { $, FPS, clamp, fmtF, h, parseTime, snapFrame, timeEl, toast } from "./utilidades.js";
 import { addText, deleteSelected, duplicateSelected, layerMove, splitAtPlayhead } from "./acciones.js";

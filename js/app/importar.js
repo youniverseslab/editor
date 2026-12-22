@@ -1,4 +1,4 @@
-// Editor de vídeo · importar archivos
+// Secuencia · importar archivos
 import "./vista-previa-gestos.js";
 import { $, clamp, toast } from "./utilidades.js";
 import { FORMATS } from "../render.js";

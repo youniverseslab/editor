@@ -1,10 +1,10 @@
-// Editor de vídeo · grabar con micrófono o cámara
+// Secuencia · grabar con micrófono o cámara
 import "./exportar.js";
 import { activeClip, baseTrack, clipEnd, clipLen, normalize, totalDuration, trackFor, uid } from "../model.js";
 import { closeDialog, dialog } from "./dialogos.js";
 import { commit, engine, project, select } from "./estado.js";
 import { fixWebmDuration } from "../webmfix.js";
-import { fmt, h, toast } from "./utilidades.js";
+import { fmt, h, ic, toast } from "./utilidades.js";
 import { importOne, pick, visualDefaults } from "./importar.js";
 import { renderAll } from "../app.js";
 import { splitClip } from "./acciones.js";
@@ -16,9 +16,9 @@ function chooseSource(target) {
   const cam = target === "layer";
   dialog(h("h2", {}, cam ? "Añadir una capa" : "Añadir audio"),
     h("div", { class: "choice" },
-      h("button", { onclick: () => { closeDialog(); pick(target); } }, h("b", {}, cam ? "🖼  Elegir vídeo o foto" : "🎵  Elegir archivo de audio"), h("span", {}, "De tu dispositivo")),
-      h("button", { onclick: () => { closeDialog(); openRecorder(cam ? "cam" : "mic", null); } }, h("b", {}, cam ? "🎥  Grabar con la cámara" : "🎙  Grabar con el micrófono"), h("span", {}, cam ? "Se añade encima, donde está la línea blanca" : "Se añade donde está la línea blanca")),
-      cam && canRecordScreen() ? h("button", { onclick: () => { closeDialog(); openRecorder("screen", null); } }, h("b", {}, "🖥  Grabar la pantalla"), h("span", {}, "Una pantalla, ventana o pestaña, con su sonido y tu voz")) : null),
+      h("button", { onclick: () => { closeDialog(); pick(target); } }, h("b", {}, ic(cam ? "imagen" : "audio"), cam ? "Elegir vídeo o foto" : "Elegir archivo de audio"), h("span", {}, "De tu dispositivo")),
+      h("button", { onclick: () => { closeDialog(); openRecorder(cam ? "cam" : "mic", null); } }, h("b", {}, ic(cam ? "video" : "micro"), cam ? "Grabar con la cámara" : "Grabar con el micrófono"), h("span", {}, cam ? "Se añade encima, donde está la línea blanca" : "Se añade donde está la línea blanca")),
+      cam && canRecordScreen() ? h("button", { onclick: () => { closeDialog(); openRecorder("screen", null); } }, h("b", {}, ic("pantalla"), "Grabar la pantalla"), h("span", {}, "Una pantalla, ventana o pestaña, con su sonido y tu voz")) : null),
     h("div", { class: "btns" }, h("button", { class: "ghost", onclick: closeDialog }, "Cancelar")));
 }
 
@@ -89,7 +89,7 @@ async function openRecorder(kind, track) {
   const meter = h("div", { class: "rec-meter" }, h("i"));
   const preview = video ? h("video", { class: "rec-video", autoplay: true, muted: true, playsInline: true }) : null;
   const recBtn = h("button", { class: "rec-btn", "aria-label": "Grabar" });
-  const flip = kind === "cam" ? h("button", { class: "ghost", onclick: () => { facing = facing === "user" ? "environment" : "user"; start(); } }, "↺ Cambiar cámara") : null;
+  const flip = kind === "cam" ? h("button", { class: "ghost", onclick: () => { facing = facing === "user" ? "environment" : "user"; start(); } }, ic("girar"), "Cambiar cámara") : null;
   const along = kind === "mic" && totalDuration(project) > 0 ? toggle("Reproducir el proyecto mientras grabo (usa auriculares para que no se oiga en la grabación)", playAlong, (v) => (playAlong = v)) : null;
   const micToggle = screen ? toggle("Grabar también mi voz con el micrófono", withMic, (v) => (withMic = v)) : null;
   const choose = screen ? h("button", { class: "primary", onclick: () => start() }, "Elegir qué grabar") : null;

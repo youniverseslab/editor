@@ -1,4 +1,4 @@
-// YOUNIVERSES · Editor de vídeo por capas en el navegador · arranque (los demás módulos están en js/app/)
+// Secuencia (YOUNIVERSES Lab) · editor de vídeo por capas en el navegador · arranque (los demás módulos están en js/app/)
 import "./app/capturar.js";
 import { $, toast } from "./app/utilidades.js";
 import { FORMATS } from "./render.js";
@@ -32,7 +32,16 @@ function renderAll() {
 new ResizeObserver(() => { layoutPreview(); renderTimeline(); }).observe(document.body);
 window.addEventListener("orientationchange", () => setTimeout(() => { layoutPreview(); renderTimeline(); }, 300));
 
+// La fuente «Moderna» de los textos es Inter (la trae el kit): se carga antes de dibujar, para que el lienzo no use otra.
+async function loadFonts() {
+  if (!document.fonts) return;
+  const all = Promise.all(["500 20px Inter", "800 20px Inter"].map((f) => document.fonts.load(f, "Añ"))).catch(() => {});
+  await Promise.race([all, new Promise((r) => setTimeout(r, 1500))]);
+  all.then(requestDraw);
+}
+
 async function boot() {
+  loadFonts();
   renderAll();
   layoutPreview();
   try {

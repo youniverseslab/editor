@@ -1,4 +1,4 @@
-// Editor de vídeo · acciones: dividir, duplicar, borrar, añadir texto y ajustes
+// Secuencia · acciones: dividir, duplicar, borrar, añadir texto y ajustes
 import "./importar.js";
 import { $, clamp, toast } from "./utilidades.js";
 import { activeClip, baseTrack, clipEnd, clipLen, moveToNeighbor, newAdjust, normalize, totalDuration, trackFor, uid } from "../model.js";

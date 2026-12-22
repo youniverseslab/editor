@@ -1,4 +1,4 @@
-// Editor de vídeo · capturar fotograma
+// Secuencia · capturar fotograma
 import "./transcribir.js";
 import { $, fmt, h, toast } from "./utilidades.js";
 import { Adjuster } from "../gl.js";

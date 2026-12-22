@@ -1,4 +1,4 @@
-// Editor de vídeo · tutorial y proyecto de ejemplo
+// Secuencia · tutorial y proyecto de ejemplo
 import "./dialogos.js";
 import { autosave, engine, project, setLastSnap, setProject, setRedoStack, setSel, setSelected, setSelection, setUndoStack } from "./estado.js";
 import { blankProject, normalize, totalDuration, uid } from "../model.js";

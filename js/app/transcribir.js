@@ -1,4 +1,4 @@
-// Editor de vídeo · transcribir a subtítulos o texto en pantalla
+// Secuencia · transcribir a subtítulos o texto en pantalla
 import "./grabar.js";
 import { chips } from "./ajustes.js";
 import { clipEnd, normalize, totalDuration, trackFor, uid } from "../model.js";

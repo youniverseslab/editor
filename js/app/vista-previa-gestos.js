@@ -1,4 +1,4 @@
-// Editor de vídeo · vista previa: mover y escalar capas con el dedo o el ratón
+// Secuencia · vista previa: mover y escalar capas con el dedo o el ratón
 import "./linea-tiempo-gestos.js";
 import { boxes, canvas, requestDraw } from "./vista-previa.js";
 import { clamp } from "./utilidades.js";

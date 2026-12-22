@@ -1,4 +1,4 @@
-// Editor de vídeo · exportar
+// Secuencia · exportar
 import "./ejemplo.js";
 import { $, fmt, h, toast } from "./utilidades.js";
 import { chips } from "./ajustes.js";

@@ -1,4 +1,6 @@
-# Editor de vídeo · YOUNIVERSES Lab
+# Secuencia · edita tus vídeos · YOUNIVERSES Lab
+
+(Hasta diciembre de 2026 se llamaba «Editor de vídeo»; el repositorio y la dirección siguen siendo `editor` y `/editor`, y las claves de lo guardado no cambian.)
 
 Editor de vídeo en el navegador: capas, textos, música, subtítulos automáticos y exportación en el propio dispositivo.
 
@@ -6,7 +8,9 @@ Editor de vídeo en el navegador: capas, textos, música, subtítulos automátic
 
 Se publica en la ruta `/editor` de la web del Lab y usa algunos archivos comunes de la web principal
 ([youniverseslab.github.io](https://github.com/youniverseslab/youniverseslab.github.io)): `/site.js` (idioma, instalar como app),
-`/i18n.js` (traducción al inglés) y los iconos.
+`/i18n.js` (traducción al inglés; al cambiar un texto de la interfaz, cambiarlo también ahí) y el kit `/kit/` (Inter, colores, icono y escena de Secuencia).
+
+La app va siempre en oscuro (`data-tema="no"` en el kit), para juzgar bien el color del vídeo. Los iconos de la interfaz son `<symbol>` al principio de `index.html`; en JavaScript, `ic("nombre")` (`js/app/utilidades.js`). La fuente «Moderna» de los textos es Inter: se carga del kit antes de dibujar.
 
 Sin dependencias ni instalación: HTML, CSS y JavaScript.
 
@@ -22,7 +26,7 @@ Módulos ES (`import`/`export`) en `js/`; `index.html` carga solo `js/app.js`.
 
 ## Licencia
 
-El código de Editor de vídeo es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la [GNU General Public License, versión 3 o posterior](LICENSE). Si distribuyes una versión modificada, también debe ser software libre bajo la misma licencia y con su código disponible.
+El código de Secuencia es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la [GNU General Public License, versión 3 o posterior](LICENSE). Si distribuyes una versión modificada, también debe ser software libre bajo la misma licencia y con su código disponible.
 
 Copyright © 2026 YOUNIVERSES. El nombre, el logotipo y la marca YOUNIVERSES no forman parte de la licencia: no se pueden usar sin permiso (por ejemplo, para presentar como oficial una versión modificada).
 

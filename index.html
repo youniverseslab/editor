@@ -1,26 +1,68 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark" data-title-es="Secuencia · edita tus vídeos" data-title-en="Secuencia · edit your videos">
 <head>
-  <script>(function(){var l;try{l=localStorage.getItem("yv-lang")}catch(e){}if(l!=="es"&&l!=="en")l=/^es/i.test(navigator.language||"es")?"es":"en";var d=document.documentElement;d.setAttribute("data-lang",l);d.lang=l;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#12131F">
+  <meta name="theme-color" content="#0E0F18">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="YOUNIVERSES">
-  <title>Editor · YOUNIVERSES</title>
-  <meta name="description" content="Editor de vídeo gratuito en el navegador para formatos 9:16, 16:9 y 1:1. Tus archivos no salen de tu dispositivo.">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Secuencia · edita tus vídeos</title>
+  <meta name="description" content="Secuencia es un editor de vídeo gratuito en el navegador para formatos 9:16, 16:9 y 1:1. Tus archivos no salen de tu dispositivo.">
+  <link rel="icon" href="/kit/iconos/secuencia-pestana.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/img/favicon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <!-- kit del Lab: Inter, colores, idioma, icono y escena. Siempre en oscuro (data-tema="no"). -->
+  <link rel="stylesheet" href="/kit/kit.css">
+  <script src="/kit/kit.js" data-idiomas="es en" data-tema="no"></script>
+  <script src="/kit/anima.js" defer></script>
   <link rel="stylesheet" href="editor.css">
   <script src="/site.js" defer></script>
   <script type="module" src="/i18n.js"></script>
 </head>
 <body>
+<!-- iconos de la interfaz (mismo trazo que los del kit). En JavaScript: ic("nombre"), de js/app/utilidades.js -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-capa" viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2.5"/><path d="M20 9v8.5a2.5 2.5 0 0 1-2.5 2.5H9"/></symbol>
+  <symbol id="i-texto" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-efectos" viewBox="0 0 24 24"><path d="M12 3.5l2.2 6.3 6.3 2.2-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.2z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6.5l10-2v11"/></symbol>
+  <symbol id="i-dividir" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.5"/><circle cx="6" cy="17.5" r="2.5"/><path d="M8.2 7.8L20 17M8.2 16.2L20 7"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9.5 12z"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13l9.5-6.5z"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="3.4"/></symbol>
+  <symbol id="i-marcador" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+  <symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 5L4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-rehacer" viewBox="0 0 24 24"><path d="M15 5l4.5 4.5L15 14M19 9.5h-9a5 5 0 0 0 0 10h3"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-oculto" viewBox="0 0 24 24"><path d="M4 9.5c2 2.8 4.8 4.5 8 4.5s6-1.7 8-4.5M12 14v3.5M6.8 12.8L5 16M17.2 12.8L19 16"/></symbol>
+  <symbol id="i-sonido" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-grabar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 4l2.5 5.2 5.7.7-4.2 3.9 1.1 5.7L12 16.7l-5.1 2.8L8 13.8 3.8 9.9l5.7-.7z" fill="currentColor"/></symbol>
+  <symbol id="i-opciones" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="18.5" cy="12" r=".8"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="6" width="12" height="12" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/></symbol>
+  <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17l5-4 3 2.5 3-3 4 3.5"/></symbol>
+  <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-pantalla" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M12 16v4M8.5 20h7"/></symbol>
+  <symbol id="i-girar" viewBox="0 0 24 24"><path d="M5 9.5a7.5 7.5 0 1 1-.5 4.5M5 4.5v5h5"/></symbol>
+  <symbol id="i-subtitulos" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7 11.5h4M14 11.5h3M7 15h7M17 15h0"/></symbol>
+</svg>
 <div id="app">
   <header class="bar top">
-    <a href="/" class="brand" title="Inicio"><img src="/img/simbolo.svg" alt="YOUNIVERSES" width="30" height="30"></a>
+    <a href="/" class="brand" title="Ir a YOUNIVERSES Lab" aria-label="Secuencia · Ir a YOUNIVERSES Lab"><span data-yv-icono="secuencia" aria-hidden="true"></span><span class="brand-txt" data-no-i18n><b>Secuencia</b> <span class="brand-fn">· <span class="yv-es">edita tus vídeos</span><span class="yv-en">edit your videos</span></span></span></a>
     <div class="seg" id="formats" role="radiogroup" aria-label="Formato">
       <button data-format="9:16" role="radio">9:16</button>
       <button data-format="16:9" role="radio">16:9</button>
@@ -28,7 +70,7 @@
     </div>
     <div class="spacer"></div>
     <button class="tour-btn" id="btn-tour" title="Ver cómo funciona">¿Primera vez?</button>
-    <button class="icon" id="btn-menu" aria-label="Menú">⋯</button>
+    <button class="icon" id="btn-menu" aria-label="Menú"><svg class="ic" aria-hidden="true"><use href="#i-opciones"/></svg></button>
     <button class="primary" id="btn-export">Exportar</button>
   </header>
 
@@ -37,8 +79,10 @@
       <div class="canvas-wrap" id="canvas-wrap">
         <canvas id="preview"></canvas>
         <div class="empty" id="empty">
-          <button class="big-add" id="btn-empty-add">
-            <span class="plus">+</span>
+          <div class="empty-escena" data-yv-escena="secuencia" aria-hidden="true"></div>
+          <h1 data-no-i18n>Secuencia <span>· <span class="yv-es">edita tus vídeos</span><span class="yv-en">edit your videos</span></span></h1>
+          <button class="big-add primary" id="btn-empty-add">
+            <svg class="ic" aria-hidden="true"><use href="#i-mas"/></svg>
             <span>Añadir vídeos o fotos</span>
           </button>
           <p>Todo se procesa en tu dispositivo. Nada se sube a internet.</p>
@@ -50,7 +94,7 @@
       <div class="panel-head">
         <span class="grip"></span>
         <h2 id="panel-title">Ajustes</h2>
-        <button class="icon" id="panel-close" aria-label="Cerrar">✕</button>
+        <button class="icon" id="panel-close" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
       </div>
       <div class="panel-body" id="panel-body"></div>
     </aside>
@@ -63,19 +107,19 @@
     <span class="time dim" id="total">/ 00:00:00</span>
     <div class="spacer"></div>
     <div class="tp">
-      <button class="icon small tpb" id="btn-start" aria-label="Ir al inicio" title="Ir al inicio (Inicio)">⏮</button>
-      <button class="icon small tpb" id="btn-prev" aria-label="Fotograma anterior" title="Fotograma anterior (←)"><span class="fr">|◂</span></button>
-      <button class="icon play" id="btn-play" aria-label="Reproducir" title="Reproducir (Espacio)">▶</button>
-      <button class="icon small tpb" id="btn-next" aria-label="Fotograma siguiente" title="Fotograma siguiente (→)"><span class="fr">▸|</span></button>
-      <button class="icon small tpb" id="btn-end" aria-label="Ir al final" title="Ir al final (Fin)">⏭</button>
+      <button class="icon small tpb" id="btn-start" aria-label="Ir al inicio" title="Ir al inicio (Inicio)"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg></button>
+      <button class="icon small tpb" id="btn-prev" aria-label="Fotograma anterior" title="Fotograma anterior (←)"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg></button>
+      <button class="icon play" id="btn-play" aria-label="Reproducir" title="Reproducir (Espacio)"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-pausa" aria-hidden="true"><use href="#i-pausa"/></svg></button>
+      <button class="icon small tpb" id="btn-next" aria-label="Fotograma siguiente" title="Fotograma siguiente (→)"><svg class="ic" aria-hidden="true"><use href="#i-siguiente"/></svg></button>
+      <button class="icon small tpb" id="btn-end" aria-label="Ir al final" title="Ir al final (Fin)"><svg class="ic" aria-hidden="true"><use href="#i-fin"/></svg></button>
     </div>
-    <button class="icon small tpb mk-btn" id="btn-marker" aria-label="Añadir o quitar marcador" title="Añadir o quitar marcador (M)">◆</button>
+    <button class="icon small tpb mk-btn" id="btn-marker" aria-label="Añadir o quitar marcador" title="Añadir o quitar marcador (M)"><svg class="ic" aria-hidden="true"><use href="#i-marcador"/></svg></button>
     <div class="spacer"></div>
-    <button class="icon small tpb" id="btn-undo" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button>
-    <button class="icon small tpb" id="btn-redo" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button>
-    <button class="icon small tpb opt" id="btn-frame" aria-label="Capturar fotograma" title="Capturar fotograma">📷</button>
-    <button class="icon small tpb opt" id="btn-zoom-out" aria-label="Alejar" title="Alejar (pellizca en las pistas)">−</button>
-    <button class="icon small tpb opt" id="btn-zoom-in" aria-label="Acercar" title="Acercar (pellizca en las pistas)">+</button>
+    <button class="icon small tpb" id="btn-undo" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-deshacer"/></svg></button>
+    <button class="icon small tpb" id="btn-redo" aria-label="Rehacer" title="Rehacer (Ctrl+Y)"><svg class="ic" aria-hidden="true"><use href="#i-rehacer"/></svg></button>
+    <button class="icon small tpb opt" id="btn-frame" aria-label="Capturar fotograma" title="Capturar fotograma"><svg class="ic" aria-hidden="true"><use href="#i-foto"/></svg></button>
+    <button class="icon small tpb opt" id="btn-zoom-out" aria-label="Alejar" title="Alejar (pellizca en las pistas)"><svg class="ic" aria-hidden="true"><use href="#i-menos"/></svg></button>
+    <button class="icon small tpb opt" id="btn-zoom-in" aria-label="Acercar" title="Acercar (pellizca en las pistas)"><svg class="ic" aria-hidden="true"><use href="#i-mas"/></svg></button>
   </div>
 
   <section class="timeline" id="timeline">
@@ -90,15 +134,15 @@
   </section>
 
   <nav class="bar tools" id="tools">
-    <button data-act="add"><i>＋</i><span>Añadir</span></button>
-    <button data-act="layer"><i>⧉</i><span>Capa</span></button>
-    <button data-act="text"><i>T</i><span>Texto</span></button>
-    <button data-act="color"><i>✦</i><span>Efectos</span></button>
-    <button data-act="music"><i>♪</i><span>Audio</span></button>
-    <button data-act="split"><i>✂</i><span>Dividir</span></button>
-    <button data-act="dup"><i>❐</i><span>Duplicar</span></button>
-    <button data-act="delete"><i>🗑</i><span>Eliminar</span></button>
-    <button data-act="settings"><i>⚙</i><span>Ajustes</span></button>
+    <button data-act="add"><svg class="ic" aria-hidden="true"><use href="#i-mas"/></svg><span>Añadir</span></button>
+    <button data-act="layer"><svg class="ic" aria-hidden="true"><use href="#i-capa"/></svg><span>Capa</span></button>
+    <button data-act="text"><svg class="ic" aria-hidden="true"><use href="#i-texto"/></svg><span>Texto</span></button>
+    <button data-act="color"><svg class="ic" aria-hidden="true"><use href="#i-efectos"/></svg><span>Efectos</span></button>
+    <button data-act="music"><svg class="ic" aria-hidden="true"><use href="#i-audio"/></svg><span>Audio</span></button>
+    <button data-act="split"><svg class="ic" aria-hidden="true"><use href="#i-dividir"/></svg><span>Dividir</span></button>
+    <button data-act="dup"><svg class="ic" aria-hidden="true"><use href="#i-copiar"/></svg><span>Duplicar</span></button>
+    <button data-act="delete"><svg class="ic" aria-hidden="true"><use href="#i-borrar"/></svg><span>Eliminar</span></button>
+    <button data-act="settings"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
   </nav>
 </div>
 
@@ -113,11 +157,11 @@
   <button data-menu="frame" class="menu-frame">Capturar fotograma</button>
   <button data-menu="transcribe">Transcribir a subtítulos</button>
   <button data-menu="screen" id="menu-screen">Grabar la pantalla</button>
-  <button data-install hidden>⬇ Instalar la app</button>
+  <button data-install hidden>Instalar la app</button>
   <button data-menu="new">Nuevo proyecto</button>
   <button data-menu="help">Ayuda y atajos</button>
   <div class="menu-lang"><span>Idioma</span><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="es">ESP</button><button type="button" data-set-lang="en">ENG</button></div></div>
-  <a href="/">YOUNIVERSES</a>
+  <a href="/">YOUNIVERSES Lab</a>
   <a href="/convertidor">Convertidor</a>
   <a href="/privacidad">Privacidad</a>
 </div>

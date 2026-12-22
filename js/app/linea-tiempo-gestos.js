@@ -1,4 +1,4 @@
-// Editor de vídeo · línea de tiempo: arrastrar, recortar, seleccionar y zoom
+// Secuencia · línea de tiempo: arrastrar, recortar, seleccionar y zoom
 import "./linea-tiempo.js";
 import { $, clamp, fmt, h, snapFrame, toast } from "./utilidades.js";
 import { clipEnd, clipLen, findClip, totalDuration, trackFor } from "../model.js";

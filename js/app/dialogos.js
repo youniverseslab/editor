@@ -1,4 +1,4 @@
-// Editor de vídeo · menú y diálogos
+// Secuencia · menú y diálogos
 import "./ajustes.js";
 import { $, h } from "./utilidades.js";
 import { askExample, showVideoTutorial, startTour } from "./ejemplo.js";

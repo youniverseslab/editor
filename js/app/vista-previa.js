@@ -1,4 +1,4 @@
-// Editor de vídeo · vista previa: dibujo del fotograma
+// Secuencia · vista previa: dibujo del fotograma
 import "./estado.js";
 import { $, fmtF, timeEl } from "./utilidades.js";
 import { FORMATS, renderFrame } from "../render.js";
@@ -53,7 +53,7 @@ function onTick(t, forceUi, noScroll) {
   if ((engine.playing || forceUi) && !noScroll) setScroll(t * pps);
   markerBtnState();
   if (forceUi) updateButtons();
-  $("#btn-play").textContent = engine.playing ? "❚❚" : "▶";
+  $("#btn-play").classList.toggle("on", engine.playing);
 }
 
 export { boxes, canvas, layoutPreview, onTick, requestDraw };

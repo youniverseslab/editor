@@ -1,6 +1,6 @@
-// Editor de vídeo · panel de ajustes del clip seleccionado
+// Secuencia · panel de ajustes del clip seleccionado
 import "./separador.js";
-import { $, fmt, h, isDesktop, toast } from "./utilidades.js";
+import { $, fmt, h, ic, isDesktop, toast } from "./utilidades.js";
 import { ADJUST_PRESETS, BLENDS, applyPreset, clipLen, totalDuration } from "../model.js";
 import { EFFECTS, TRANSITIONS } from "../render.js";
 import { commit, engine, findSel, project, sel, selClips, setSelection } from "./estado.js";
@@ -77,11 +77,11 @@ function renderPanel() {
       h("p", { class: "hint" }, `Formato ${project.format} · ${o.W}×${o.H} · ${fmt(totalDuration(project))}`),
       section("Cómo se apilan las capas"),
       h("ul", { class: "hint layers-help" },
-        h("li", {}, h("b", {}, "T Textos"), " — siempre encima de todo."),
-        h("li", {}, h("b", {}, "✦ Color y efectos"), " — tiñe, corrige y aplica efectos (VHS, glitch…) a lo que tiene debajo."),
-        h("li", {}, h("b", {}, "▣ Vídeo e imagen"), " — las capas de arriba se superponen a las de abajo. ★ es la pista principal."),
-        h("li", {}, h("b", {}, "♪ Audio"), " — música y sonidos, mezclados con el sonido de los vídeos.")),
-      h("p", { class: "hint" }, "Toca un clip para editarlo. Arrastra un clip seleccionado arriba o abajo para cambiarlo de capa. Con ◉ ocultas una capa y con 🔊 la silencias."),
+        h("li", {}, ic("texto"), " ", h("b", {}, "Textos"), " — siempre encima de todo."),
+        h("li", {}, ic("efectos"), " ", h("b", {}, "Color y efectos"), " — tiñe, corrige y aplica efectos (VHS, glitch…) a lo que tiene debajo."),
+        h("li", {}, ic("capa"), " ", h("b", {}, "Vídeo e imagen"), " — las capas de arriba se superponen a las de abajo. ", ic("estrella"), " es la pista principal."),
+        h("li", {}, ic("audio"), " ", h("b", {}, "Audio"), " — música y sonidos, mezclados con el sonido de los vídeos.")),
+      h("p", { class: "hint" }, "Toca un clip para editarlo. Arrastra un clip seleccionado arriba o abajo para cambiarlo de capa. Con ", ic("ojo"), " ocultas una capa y con ", ic("sonido"), " la silencias."),
     );
     return;
   }
@@ -124,8 +124,8 @@ function panelFor(s, tr, multi, clips) {
   const pre = multi ? `${n} × ` : "";
   const isAudio = s.kind === "audio";
   const layerBtns = multi ? [] : tr.main
-    ? [h("button", { onclick: () => moveMain(-1) }, "◀ Antes"), h("button", { onclick: () => moveMain(1) }, "Después ▶"), h("button", { onclick: () => layerMove(-1) }, "▲ Pasar a una capa")]
-    : [h("button", { onclick: () => layerMove(-1) }, isAudio ? "▲ Pista de arriba" : "▲ Capa de arriba"), h("button", { onclick: () => layerMove(1) }, isAudio ? "▼ Pista de abajo" : "▼ Capa de abajo")];
+    ? [h("button", { onclick: () => moveMain(-1) }, ic("anterior"), "Antes"), h("button", { onclick: () => moveMain(1) }, "Después", ic("siguiente")), h("button", { onclick: () => layerMove(-1) }, ic("arriba"), "Pasar a una capa")]
+    : [h("button", { onclick: () => layerMove(-1) }, ic("arriba"), isAudio ? "Pista de arriba" : "Capa de arriba"), h("button", { onclick: () => layerMove(1) }, ic("abajo"), isAudio ? "Pista de abajo" : "Capa de abajo")];
   const common = multi
     ? [h("button", { onclick: () => setSelection([]) }, "Quitar selección"), h("button", { class: "danger", onclick: deleteSelected }, `Eliminar ${n}`)]
     : [h("button", { onclick: duplicateSelected }, "Duplicar"), h("button", { class: "danger", onclick: deleteSelected }, "Eliminar")];
@@ -146,7 +146,7 @@ function panelFor(s, tr, multi, clips) {
         const apply = (c) => { c.blend = "screen"; c.opacity = 0.85; c.fit = "cover"; c.zoom = 1; c.x = 0; c.y = 0; };
         if (multi) selClips().forEach((f) => !f.track.main && apply(f.clip)); else apply(s);
         commit(); renderPanel(); requestDraw(); toast("Listo: a pantalla completa y en modo «Pantalla».");
-      } }, "✨ Usar como overlay")));
+      } }, ic("efectos"), "Usar como overlay")));
     }
     body.append(section("Imagen"));
     body.append(chips("Encaje", [["cover", "Rellenar"], ["contain", "Ajustar"]], s.fit, (v) => { s.fit = v; renderPanel(); }));
@@ -184,7 +184,7 @@ function panelFor(s, tr, multi, clips) {
 
     if (only("video")) {
       body.append(section(multi ? "Sonido de los vídeos" : "Sonido del vídeo"));
-      if (!multi) body.append(actions(h("button", { onclick: () => openTranscribe("clip") }, "💬 Transcribir a texto")));
+      if (!multi) body.append(actions(h("button", { onclick: () => openTranscribe("clip") }, ic("subtitulos"), "Transcribir a texto")));
       body.append(toggle(multi ? "Silenciar su sonido" : "Silenciar el sonido de este clip", s.muted, (v) => { s.muted = v; syncAudio(); }));
       body.append(slider("Volumen", s.volume ?? 1, 0, 2, 0.05, pct, (v) => { s.volume = v; syncAudio(); }));
       body.append(h("div", { class: "row2" },
@@ -244,7 +244,7 @@ function panelFor(s, tr, multi, clips) {
     const m = media.get(s.mediaId);
     title.textContent = pre + "Audio";
     body.append(h("p", { class: "hint" }, multi ? "Los cambios se aplican a todos los audios seleccionados." : (m ? m.name : "") + " · " + fmt(clipLen(s))));
-    if (!multi) body.append(actions(h("button", { onclick: () => openTranscribe("clip") }, "💬 Transcribir a texto")));
+    if (!multi) body.append(actions(h("button", { onclick: () => openTranscribe("clip") }, ic("subtitulos"), "Transcribir a texto")));
     body.append(toggle(multi ? "Silenciarlos" : "Silenciar este audio", s.muted, (v) => { s.muted = v; syncAudio(); }));
     body.append(slider("Volumen", s.volume ?? 1, 0, 2, 0.05, pct, (v) => { s.volume = v; syncAudio(); }));
     body.append(h("div", { class: "row2" },

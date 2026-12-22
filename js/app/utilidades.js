@@ -1,4 +1,4 @@
-// Editor de vídeo · utilidades: formato de tiempo, avisos y ayudas
+// Secuencia · utilidades: formato de tiempo, avisos y ayudas
 import "../webmfix.js";
 import "../render.js";
 import "../engine.js";
@@ -53,6 +53,14 @@ function h(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
   return el;
 }
+/** Icono de la interfaz: los dibujos están al principio de index.html (<symbol id="i-…">). */
+function ic(name) {
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use");
+  s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
+  u.setAttribute("href", "#i-" + name);
+  s.append(u);
+  return s;
+}
 let toastTimer;
 function toast(msg, ms = 2600) {
   const t = $("#toast");
@@ -62,4 +70,4 @@ function toast(msg, ms = 2600) {
 }
 const isDesktop = () => matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
 
-export { $, FPS, clamp, fmt, fmtF, h, isDesktop, parseTime, snapFrame, timeEl, toast };
+export { $, FPS, clamp, fmt, fmtF, h, ic, isDesktop, parseTime, snapFrame, timeEl, toast };

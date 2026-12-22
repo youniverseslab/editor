@@ -1,6 +1,6 @@
-// Editor de vídeo · línea de tiempo: dibujo de pistas y clips
+// Secuencia · línea de tiempo: dibujo de pistas y clips
 import "./vista-previa.js";
-import { $, fmt, fmtF, h, timeEl } from "./utilidades.js";
+import { $, fmt, fmtF, h, ic, timeEl } from "./utilidades.js";
 import { ADJUST_PRESETS, TRACK_NAMES, clipLen, totalDuration } from "../model.js";
 import { EFFECTS } from "../render.js";
 import { commit, engine, pps, project, sel } from "./estado.js";
@@ -31,17 +31,18 @@ function tickStep() {
   return 600;
 }
 
-const ICON = { text: "T", adjust: "✦", video: "▣", audio: "♪" };
+const ICON = { text: "texto", adjust: "efectos", video: "capa", audio: "audio" };
 
+// Lo que se lee en cada clip: [icono, texto, ¿lo ha escrito la persona? (entonces no se traduce)]
 function clipLabel(c, tr) {
-  if (c.kind === "text") return "T  " + (c.text || "").replace(/\n/g, " ");
+  if (c.kind === "text") return ["texto", (c.text || "").replace(/\n/g, " "), true];
   if (c.kind === "adjust") {
     const parts = [ADJUST_PRESETS[c.preset]?.label, c.fx && c.fx !== "none" ? EFFECTS.find(([k]) => k === c.fx)?.[1] : null].filter((x) => x && x !== "Ninguno");
-    return "✦  " + (parts.join(" + ") || "Color y efectos");
+    return ["efectos", parts.join(" + ") || "Color y efectos"];
   }
   const m = media.get(c.mediaId);
-  if (c.kind === "audio") return (c.muted ? "🔇 " : "♪  ") + (m ? m.name : "Audio");
-  return (c.kind === "video" && c.muted ? "🔇 " : "") + fmt(clipLen(c)).replace(/^00:/, "") + "s";
+  if (c.kind === "audio") return [c.muted ? "mudo" : "audio", m ? m.name : "Audio", true];
+  return [c.kind === "video" && c.muted ? "mudo" : null, fmt(clipLen(c)).replace(/^00:/, "") + "s"];
 }
 
 function renderTimeline() {
@@ -64,17 +65,18 @@ function renderTimeline() {
   for (const tr of project.tracks) {
     const row = h("div", { class: `track ${tr.kind}${tr.main ? " main" : ""}${tr.hidden ? " off" : ""}` });
     row.dataset.track = tr.id;
-    const head = h("div", { class: "th" }, h("span", { class: "ti", title: tr.main ? "Pista principal" : TRACK_NAMES[tr.kind] }, tr.main ? "★" : ICON[tr.kind]));
-    if (tr.kind !== "audio") head.append(h("button", { class: "tb" + (tr.hidden ? " on" : ""), "data-tr-act": "hide", "data-tr": tr.id, title: tr.hidden ? "Mostrar capa" : "Ocultar capa" }, tr.hidden ? "◌" : "◉"));
-    if (tr.kind === "audio" || tr.kind === "video") head.append(h("button", { class: "tb" + (tr.muted ? " on" : ""), "data-tr-act": "mute", "data-tr": tr.id, title: tr.muted ? "Activar sonido" : "Silenciar pista" }, tr.muted ? "🔇" : "🔊"));
-    if (tr.kind === "audio" || tr.kind === "video") head.append(h("button", { class: "tb rec", "data-tr-act": "rec", "data-tr": tr.id, title: tr.kind === "audio" ? "Grabar con el micrófono en esta pista" : "Grabar con la cámara en esta pista" }, "●"));
+    const head = h("div", { class: "th" }, h("span", { class: "ti", title: tr.main ? "Pista principal" : TRACK_NAMES[tr.kind] }, ic(tr.main ? "estrella" : ICON[tr.kind])));
+    if (tr.kind !== "audio") head.append(h("button", { class: "tb" + (tr.hidden ? " on" : ""), "data-tr-act": "hide", "data-tr": tr.id, title: tr.hidden ? "Mostrar capa" : "Ocultar capa" }, ic(tr.hidden ? "oculto" : "ojo")));
+    if (tr.kind === "audio" || tr.kind === "video") head.append(h("button", { class: "tb" + (tr.muted ? " on" : ""), "data-tr-act": "mute", "data-tr": tr.id, title: tr.muted ? "Activar sonido" : "Silenciar pista" }, ic(tr.muted ? "mudo" : "sonido")));
+    if (tr.kind === "audio" || tr.kind === "video") head.append(h("button", { class: "tb rec", "data-tr-act": "rec", "data-tr": tr.id, title: tr.kind === "audio" ? "Grabar con el micrófono en esta pista" : "Grabar con la cámara en esta pista" }, ic("grabar")));
     row.append(head);
     for (const c of tr.clips) {
       const isSel = sel.has(c.id);
       const m = media.get(c.mediaId);
       const bg = (c.kind === "video" || c.kind === "image") && m && m.thumb ? `background-image:url(${m.thumb});` : "";
+      const [icon, label, own] = clipLabel(c, tr);
       const el = h("div", { class: "clip" + (isSel ? " sel" : "") + (isSel && sel.size > 1 ? " multi" : ""), style: `left:${P + c.start * pps}px;width:${Math.max(4, clipLen(c) * pps)}px;${bg}` },
-        h("span", { class: "label" }, clipLabel(c, tr)), h("span", { class: "h l" }), h("span", { class: "h r" }));
+        h("span", { class: "label", "data-no-i18n": own }, icon && ic(icon), label), h("span", { class: "h l" }), h("span", { class: "h r" }));
       el.dataset.id = c.id;
       row.append(el);
     }
